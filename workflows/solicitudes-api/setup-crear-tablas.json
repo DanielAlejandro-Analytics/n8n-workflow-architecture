@@ -1,0 +1,158 @@
+{
+  "id": "SetupTablasDemo1",
+  "name": "setup · Crear tablas de datos",
+  "description": "Crea las tablas Inquiries y DeadLetterQueue si no existen. Se ejecuta una vez al instalar; repetirlo no duplica nada.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "892d5e3c-ba03-5eff-ac32-9a24c7eb6d2a",
+      "name": "Ejecutar una vez",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d8cae6cf-c45a-5ef0-85ec-20943db9cc63",
+      "name": "Crear tabla Inquiries",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Inquiries",
+        "columns": {
+          "column": [
+            {
+              "name": "requestId",
+              "type": "string"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "email",
+              "type": "string"
+            },
+            {
+              "name": "company",
+              "type": "string"
+            },
+            {
+              "name": "message",
+              "type": "string"
+            },
+            {
+              "name": "intent",
+              "type": "string"
+            },
+            {
+              "name": "urgency",
+              "type": "string"
+            },
+            {
+              "name": "summary",
+              "type": "string"
+            },
+            {
+              "name": "estimatedBudgetUsd",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      }
+    },
+    {
+      "id": "c383610d-a10f-55d1-b0da-68131804ef77",
+      "name": "Crear tabla DeadLetterQueue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "DeadLetterQueue",
+        "columns": {
+          "column": [
+            {
+              "name": "source",
+              "type": "string"
+            },
+            {
+              "name": "workflowName",
+              "type": "string"
+            },
+            {
+              "name": "executionId",
+              "type": "string"
+            },
+            {
+              "name": "failedNode",
+              "type": "string"
+            },
+            {
+              "name": "errorMessage",
+              "type": "string"
+            },
+            {
+              "name": "payload",
+              "type": "string"
+            },
+            {
+              "name": "isResolved",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Ejecutar una vez": {
+      "main": [
+        [
+          {
+            "node": "Crear tabla Inquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear tabla Inquiries": {
+      "main": [
+        [
+          {
+            "node": "Crear tabla DeadLetterQueue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago"
+  },
+  "pinData": {},
+  "nodeGroups": []
+}

@@ -1,0 +1,71 @@
+{
+  "id": "OpsErrorGlobal01",
+  "name": "ops · Registrar errores de todos los flujos",
+  "description": "Recibe la falla de cualquier flujo productivo y la deja en DeadLetterQueue para revisarla o reprocesarla. Es la última red: los errores esperables se manejan dentro de cada flujo.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "df434713-9bb3-5859-a98d-73537e557ebe",
+      "name": "Al fallar cualquier flujo",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "584fbea1-671a-5573-b63e-d6d4d5c91dab",
+      "name": "Registrar en DeadLetterQueue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "DeadLetterQueue"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [],
+          "value": {
+            "source": "error-workflow",
+            "workflowName": "={{ $json.workflow.name }}",
+            "executionId": "={{ $json.execution.id ?? '' }}",
+            "failedNode": "={{ $json.execution.lastNodeExecuted ?? '' }}",
+            "errorMessage": "={{ $json.execution.error?.message ?? 'sin mensaje' }}",
+            "payload": "={{ JSON.stringify({ url: $json.execution.url ?? null, mode: $json.execution.mode ?? null }) }}",
+            "isResolved": false
+          }
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Al fallar cualquier flujo": {
+      "main": [
+        [
+          {
+            "node": "Registrar en DeadLetterQueue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago"
+  },
+  "pinData": {},
+  "nodeGroups": []
+}

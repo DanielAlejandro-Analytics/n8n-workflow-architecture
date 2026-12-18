@@ -1,0 +1,954 @@
+{
+  "name": "Nocturna · capítulo diario (original)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 23
+            }
+          ]
+        }
+      },
+      "id": "t1",
+      "name": "Cada día 23:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "t2",
+      "name": "Probar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "historia",
+              "value": "no-te-duermas",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "prueba",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "c3",
+              "name": "python",
+              "value": "python",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "projectDir",
+              "value": "/ruta/al/proyecto",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cf",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} guion{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "g1",
+      "name": "2 · Escribir guion",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        880,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "g3c",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "g3",
+      "name": "¿Guion listo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} produccion{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "p1",
+      "name": "3 · Producir video",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "p3c",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "p3",
+      "name": "¿Video listo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} revision{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "r1",
+      "name": "4 · Revisión de calidad",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "r3c",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "r3",
+      "name": "¿Pasa la revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} telegram{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "tg1",
+      "name": "5 · Enviar a Telegram",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3080,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "t3c",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "tg3",
+      "name": "¿Enviado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} esperar {{ JSON.parse($json.stdout.trim().split(String.fromCharCode(10)).pop()).mensaje }}"
+      },
+      "id": "tg4",
+      "name": "6 · Esperar tu decisión",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3520,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "let j;\ntry { j = JSON.parse(($json.stdout || '').trim().split(String.fromCharCode(10)).pop()); }\ncatch (e) { j = { error: ($json.stderr || $json.error?.message || $json.stdout || 'sin salida').slice(-1500) }; }\nconst det = (j.motivos && j.motivos.length ? j.motivos.join(' | ') : (j.error || (j.decision === 'sin_respuesta' ? 'no hubo respuesta en 12 h' : 'sin detalle'))).slice(0, 1500);\nconst txt = 'Falló el paso «' + (j.paso || '?') + '»: ' + det;\nreturn [{ json: { b64: Buffer.from(txt, 'utf8').toString('base64') } }];"
+      },
+      "id": "f1",
+      "name": "Texto del aviso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} aviso {{ $json.b64 }}"
+      },
+      "id": "f2",
+      "name": "Avisarte por Telegram",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        540
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} votos{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "vt1",
+      "name": "1 · Votos de Instagram",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        440,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "vt3c",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "vt3",
+      "name": "¿Voto anotado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} publicar{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "pq1",
+      "name": "7 · Publicar en Instagram",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3960,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "pq3c",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "pq3",
+      "name": "¿Publicado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4180,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} rehacer {{ (JSON.parse($json.stdout.trim().split(String.fromCharCode(10)).pop()).motivo || '').base64Encode() }}{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "ab755d84-431d-4bce-8220-34108111e641",
+      "name": "8 · Rehacer con tu indicación",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3960,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "p3c",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e04d5c88-cf1e-499b-b27b-f1bc0c98edaa",
+      "name": "¿Corregido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4180,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} audios{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "a7980353-b05b-485d-89f1-7946d267c2ef",
+      "name": "3b · Elegir audio",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "au1",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7222fc8d-60e0-4c38-ac6e-a5085cf1c6fa",
+      "name": "¿Audio elegido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} render{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "c20f247e-3d59-44f5-a6fe-5e358ae00eb2",
+      "name": "3c · Render final",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "rn1",
+              "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"ok\": true') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "537d578c-d802-48e1-82db-3f71d9e9ea4a",
+      "name": "¿Render listo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dec1",
+                    "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"decision\": \"publicar\"') }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "publicar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dec2",
+                    "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"decision\": \"rehacer\"') }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rehacer"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "otra cosa"
+        }
+      },
+      "id": "tg6",
+      "name": "¿Qué decidiste?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3740,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Probar a mano": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "1 · Votos de Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 · Escribir guion": {
+      "main": [
+        [
+          {
+            "node": "¿Guion listo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3 · Producir video": {
+      "main": [
+        [
+          {
+            "node": "¿Video listo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Guion listo?": {
+      "main": [
+        [
+          {
+            "node": "3 · Producir video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Video listo?": {
+      "main": [
+        [
+          {
+            "node": "3b · Elegir audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4 · Revisión de calidad": {
+      "main": [
+        [
+          {
+            "node": "¿Pasa la revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pasa la revisión?": {
+      "main": [
+        [
+          {
+            "node": "5 · Enviar a Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 · Enviar a Telegram": {
+      "main": [
+        [
+          {
+            "node": "¿Enviado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Enviado?": {
+      "main": [
+        [
+          {
+            "node": "6 · Esperar tu decisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6 · Esperar tu decisión": {
+      "main": [
+        [
+          {
+            "node": "¿Qué decidiste?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto del aviso": {
+      "main": [
+        [
+          {
+            "node": "Avisarte por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1 · Votos de Instagram": {
+      "main": [
+        [
+          {
+            "node": "¿Voto anotado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Voto anotado?": {
+      "main": [
+        [
+          {
+            "node": "2 · Escribir guion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7 · Publicar en Instagram": {
+      "main": [
+        [
+          {
+            "node": "¿Publicado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Publicado?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8 · Rehacer con tu indicación": {
+      "main": [
+        [
+          {
+            "node": "¿Corregido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Corregido?": {
+      "main": [
+        [
+          {
+            "node": "4 · Revisión de calidad",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3b · Elegir audio": {
+      "main": [
+        [
+          {
+            "node": "¿Audio elegido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Audio elegido?": {
+      "main": [
+        [
+          {
+            "node": "3c · Render final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3c · Render final": {
+      "main": [
+        [
+          {
+            "node": "¿Render listo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Render listo?": {
+      "main": [
+        [
+          {
+            "node": "4 · Revisión de calidad",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada día 23:00": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué decidiste?": {
+      "main": [
+        [
+          {
+            "node": "7 · Publicar en Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "8 · Rehacer con tu indicación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago"
+  },
+  "pinData": {},
+  "active": false
+}

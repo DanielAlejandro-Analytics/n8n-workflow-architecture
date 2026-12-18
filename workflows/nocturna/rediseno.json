@@ -1,0 +1,501 @@
+{
+  "name": "Nocturna · capítulo diario (rediseño)",
+  "description": "Orquesta un capítulo diario de una serie de terror votada por el público: votos, guion, video, revisión, aprobación humana y publicación. Los fallos van al flujo global de errores.",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 4
+            }
+          ]
+        }
+      },
+      "id": "e4ed7977-f64f-50a0-845c-52c4ca9e742d",
+      "name": "Cada día 04:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a3078524-5ac8-5722-b01c-f76f363d2036",
+      "name": "Probar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "historia",
+              "value": "no-te-duermas",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "prueba",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "c3",
+              "name": "python",
+              "value": "python",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "projectDir",
+              "value": "/ruta/al/proyecto",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f17bd55c-d58f-512e-b212-014c049c6207",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} votos{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "0d95ed07-4d88-5837-8a60-a3459e59076b",
+      "name": "Contar votos de Instagram",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} guion{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "dbb50323-e1a1-5457-ae45-1b24121d911e",
+      "name": "Escribir guion del capítulo",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} produccion{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "acd1ab1d-3647-5f57-b902-3ba7789f9c19",
+      "name": "Producir escenas",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} audios{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "34e71584-53d1-59c0-b67e-7040eeafcdc8",
+      "name": "Elegir mejor toma de voz",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} render{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "95b4c39d-9d7e-5f5b-b248-84269f2db4b5",
+      "name": "Renderizar video final",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} revision{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "0b8ff5b2-c392-589f-bc7d-aea6ad023765",
+      "name": "Revisar calidad con juez",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} telegram{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "838fbc40-0556-574e-ae6c-c164c687c4d8",
+      "name": "Enviar vista previa a Telegram",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} esperar {{ JSON.parse($json.stdout.trim().split(String.fromCharCode(10)).pop()).mensaje }}"
+      },
+      "id": "4b971c91-c926-5f61-86cc-dcb8f38bcb23",
+      "name": "Esperar decisión editorial",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} rehacer {{ (JSON.parse($json.stdout.trim().split(String.fromCharCode(10)).pop()).motivo || '').base64Encode() }}{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "c34557cf-e3bf-550c-953a-cfd3f9e6b4f9",
+      "name": "Rehacer con la indicación",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2540,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=set PYTHONIOENCODING=utf-8&& \"{{ $('Configuración').first().json.python }}\" \"{{ $('Configuración').first().json.projectDir }}/auto/diario.py\" {{ $('Configuración').item.json.historia }} publicar{{ $('Configuración').item.json.prueba ? ' --prueba' : '' }}"
+      },
+      "id": "e893d12a-198e-5285-ac51-9d16af97af09",
+      "name": "Publicar en Instagram",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2960,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dec1",
+                    "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"decision\": \"publicar\"') }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "publicar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dec2",
+                    "leftValue": "={{ ($json.stdout || '').trim().split(String.fromCharCode(10)).pop().includes('\"decision\": \"rehacer\"') }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rehacer"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Sin respuesta"
+        }
+      },
+      "id": "668a4808-bf6c-5fb5-a4d6-2b000a1da526",
+      "name": "Enrutar decisión editorial",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2540,
+        0
+      ]
+    },
+    {
+      "id": "c342785b-9fe4-51f3-bebd-7d07369add29",
+      "name": "Detener: sin decisión editorial",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2760,
+        260
+      ],
+      "parameters": {
+        "errorMessage": "No hubo decisión editorial a tiempo; el capítulo queda sin publicar."
+      }
+    }
+  ],
+  "connections": {
+    "Cada día 04:00": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar a mano": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Contar votos de Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar votos de Instagram": {
+      "main": [
+        [
+          {
+            "node": "Escribir guion del capítulo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escribir guion del capítulo": {
+      "main": [
+        [
+          {
+            "node": "Producir escenas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Producir escenas": {
+      "main": [
+        [
+          {
+            "node": "Elegir mejor toma de voz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir mejor toma de voz": {
+      "main": [
+        [
+          {
+            "node": "Renderizar video final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Renderizar video final": {
+      "main": [
+        [
+          {
+            "node": "Revisar calidad con juez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar calidad con juez": {
+      "main": [
+        [
+          {
+            "node": "Enviar vista previa a Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar vista previa a Telegram": {
+      "main": [
+        [
+          {
+            "node": "Esperar decisión editorial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar decisión editorial": {
+      "main": [
+        [
+          {
+            "node": "Enrutar decisión editorial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrutar decisión editorial": {
+      "main": [
+        [
+          {
+            "node": "Publicar en Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rehacer con la indicación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Detener: sin decisión editorial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rehacer con la indicación": {
+      "main": [
+        [
+          {
+            "node": "Revisar calidad con juez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago",
+    "errorWorkflow": "OpsErrorGlobal01"
+  },
+  "pinData": {},
+  "active": false,
+  "nodeGroups": [
+    {
+      "id": "44cc2964-4c43-5c2e-8e1d-b3caa145b674",
+      "name": "Preparar capítulo",
+      "description": "Cuenta los votos del capítulo anterior y escribe el guion según el giro ganador.",
+      "nodeIds": [
+        "0d95ed07-4d88-5837-8a60-a3459e59076b",
+        "dbb50323-e1a1-5457-ae45-1b24121d911e"
+      ]
+    },
+    {
+      "id": "546d164b-ffa5-5089-88c0-9985ab3fad02",
+      "name": "Producir video en GPU",
+      "description": "Escenas, mejor toma de voz y render final. Corre en el worker Python local; cada paso se puede reanudar.",
+      "nodeIds": [
+        "acd1ab1d-3647-5f57-b902-3ba7789f9c19",
+        "34e71584-53d1-59c0-b67e-7040eeafcdc8",
+        "95b4c39d-9d7e-5f5b-b248-84269f2db4b5"
+      ]
+    },
+    {
+      "id": "201fbc55-44a3-5d14-9e9c-bae9c489d437",
+      "name": "Aprobar y publicar",
+      "description": "Un juez revisa; una persona aprueba, pide cambios (vuelve al juez) o no responde. Solo lo aprobado se publica.",
+      "nodeIds": [
+        "0b8ff5b2-c392-589f-bc7d-aea6ad023765",
+        "838fbc40-0556-574e-ae6c-c164c687c4d8",
+        "4b971c91-c926-5f61-86cc-dcb8f38bcb23",
+        "668a4808-bf6c-5fb5-a4d6-2b000a1da526",
+        "c34557cf-e3bf-550c-953a-cfd3f9e6b4f9",
+        "c342785b-9fe4-51f3-bebd-7d07369add29",
+        "e893d12a-198e-5285-ac51-9d16af97af09"
+      ]
+    }
+  ]
+}
